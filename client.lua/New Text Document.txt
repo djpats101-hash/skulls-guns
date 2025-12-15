@@ -1,0 +1,44 @@
+ESX = exports['es_extended']:getSharedObject()
+
+local shopOpen = true
+
+-- Marker & interaction
+CreateThread(function()
+    while true do
+        Wait(0)
+        local coords = GetEntityCoords(PlayerPedId())
+        if #(coords - Config.ShopCoords) < 2.0 then
+            DrawMarker(2, Config.ShopCoords.x, Config.ShopCoords.y, Config.ShopCoords.z-0.95, 0,0,0,0,0,0,0.3,0.3,0.3,255,0,0,100,0,0,0,1)
+            if IsControlJustReleased(0, 38) then -- E
+                SetNuiFocus(true,true)
+                SendNUIMessage({action='open', items=Config.Items, owner=true})
+            end
+        end
+    end
+end)
+
+-- Door lock
+CreateThread(function()
+    local door = CreateObject(Config.Door.model, Config.Door.coords.x, Config.Door.coords.y, Config.Door.coords.z, false, false, false)
+    FreezeEntityPosition(door, Config.Door.locked)
+end)
+
+-- Spinning sign
+CreateThread(function()
+    local sign = CreateObject(Config.Sign.model, Config.Sign.coords.x, Config.Sign.coords.y, Config.Sign.coords.z, false, false, false)
+    while true do
+        Wait(0)
+        if shopOpen then
+            SetEntityHeading(sign, GetEntityHeading(sign)+Config.Sign.spinSpeed)
+        end
+    end
+end)
+
+-- NUI callbacks
+RegisterNUICallback('buy', function(data)
+    TriggerServerEvent('skullsguns:buy', data.item)
+end)
+
+RegisterNUICallback('close', function()
+    SetNuiFocus(false,false)
+end)

@@ -1,0 +1,38 @@
+Config = {}
+
+Config.ShopCoords = vector3(243.4, -45.6, 69.9)
+Config.EmployeePay = 20000
+Config.PayInterval = 1800
+Config.StockLimit = 10
+Config.ShopOpen = true
+
+Config.Range = {
+    entrance = vector3(238.1, -42.7, 69.9),
+    exit = vector3(892.9, -3245.8, -98.2),
+    entryFee = 250
+}
+
+Config.Door = {
+    coords = vector3(243.4, -45.6, 70.0),
+    model = GetHashKey("v_ilev_gtdoor"),
+    locked = false
+}
+
+Config.Sign = {
+    model = GetHashKey("prop_sign_road_01a"),
+    coords = vector3(245.8, -46.9, 71.5),
+    heading = 0.0,
+    spinSpeed = 0.2
+}
+
+Config.Safe = { money = 0 }
+
+Config.Items = {
+    weapon_glock17 = { label = 'Glock 17', retail = 7000, ownerOnly = false, stock = 10 },
+    weapon_glock19 = { label = 'Glock 19', retail = 6800, ownerOnly = false, stock = 10 },
+    weapon_appistol = { label = 'AP Pistol', retail = 12000, ownerOnly = false, stock = 10 },
+    weapon_smg = { label = 'SMG', retail = 18000, ownerOnly = false, stock = 10 },
+    weapon_carbinerifle = { label = 'ARP Rifle', retail = 35000, ownerOnly = false, stock = 10 },
+    pistol_switch = { label = 'Pistol Switch', retail = 20000, ownerOnly = true, stock = 10 },
+    suppressor = { label = 'Suppressor', retail = 12000, ownerOnly = true, stock = 10 },
+    ammo_9mm = { label = '9mm Ammo', retail = 1, ownerOnly = false, stock = 50 }

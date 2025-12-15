@@ -1,0 +1,35 @@
+#menu div{background:#111;border:1px solid #300000;padding:10px;margin-bottom:8px;cursor:pointer;border-radius:4px;transition:all 0.2s ease;font-size:16px;color:#fff;}
+#menu div:hover{background:#1a0000;border-color:red;box-shadow:0 0 10px red;}
+#menu::-webkit-scrollbar{width:6px;}
+#menu::-webkit-scrollbar-track{background:#111;}
+#menu::-webkit-scrollbar-thumb{background:red;border-radius:10px;}
+7️⃣ html/script.js
+js
+Copy code
+const resource = GetParentResourceName()
+window.addEventListener('message', (event) => {
+    if (event.data.action === 'open') {
+        const menu = document.getElementById('menu')
+        menu.style.display = 'block'
+        menu.innerHTML = ''
+        for (let item in event.data.items) {
+            const data = event.data.items[item]
+            if (data.ownerOnly && !event.data.owner) continue
+            menu.innerHTML += `<div onclick="buy('${item}')">${data.label} - $${data.retail}</div>`
+        }
+    }
+})
+
+function buy(item) {
+    fetch(`https://${resource}/buy`, {
+        method: 'POST',
+        body: JSON.stringify({ item })
+    })
+}
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        fetch(`https://${resource}/close`, { method: 'POST'})
+        document.getElementById('menu').style.display = 'none'
+    }
+})

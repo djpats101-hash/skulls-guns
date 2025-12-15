@@ -1,0 +1,7 @@
+body{background:transparent;font-family:Arial;}
+#menu{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:420px;background:#0b0b0b;border:2px solid #b00000;border-radius:8px;padding:15px;color:#fff;max-height:500px;overflow-y:auto;}
+#menu div{background:#111;border:1px solid #300000;padding:10px;margin-bottom:8px;cursor:pointer;border-radius:4px;transition:all 0.2s ease;font-size:16px;color:#fff;}
+#menu div:hover{background:#1a0000;border-color:red;box-shadow:0 0 10px red;}
+#menu::-webkit-scrollbar{width:6px;}
+#menu::-webkit-scrollbar-track{background:#111;}
+#menu::-webkit-scrollbar-thumb{background:red;border-radius:10px;}

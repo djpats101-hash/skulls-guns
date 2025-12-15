@@ -1,0 +1,96 @@
+ESX = exports['es_extended']:getSharedObject()
+local employees = {}
+
+if not Config then
+    print("^1ERROR: Config not loaded!^7")
+    Config = {}
+end
+
+local function IsOwner(playerId)
+    local identifiers = GetPlayerIdentifiers(playerId)
+    for _, id in pairs(Config.OwnerIdentifiers or {}) do
+        for _, pid in pairs(identifiers) do
+            if pid == id then return true end
+        end
+    end
+    return false
+end
+
+ESX.RegisterServerCallback('skullsguns:getData', function(source, cb)
+    cb(Config.Items, IsOwner(source))
+end)
+
+RegisterNetEvent('skullsguns:buy')
+AddEventHandler('skullsguns:buy', function(item)
+    local src = source
+    local xPlayer = ESX.GetPlayerFromId(src)
+    local data = Config.Items[item]
+    if not data then return end
+
+    if data.stock <= 0 then
+        TriggerClientEvent('esx:showNotification', src, 'Item out of stock')
+        return
+    end
+
+    local price = data.retail
+    if data.ownerOnly and not IsOwner(src) then
+        TriggerClientEvent('esx:showNotification', src, 'You cannot buy this item')
+        return
+    end
+
+    if xPlayer.getMoney() < price then
+        TriggerClientEvent('esx:showNotification', src, 'Not enough money')
+        return
+    end
+
+    xPlayer.removeMoney(price)
+    exports.ox_inventory:AddItem(src, item, 1)
+    data.stock = data.stock - 1
+end)
+
+RegisterNetEvent('skullsguns:clockIn')
+AddEventHandler('skullsguns:clockIn', function()
+    local src = source
+    employees[src] = true
+    TriggerClientEvent('skullsguns:notify', src, 'You clocked in!')
+end)
+
+RegisterNetEvent('skullsguns:clockOut')
+AddEventHandler('skullsguns:clockOut', function()
+    local src = source
+    employees[src] = nil
+    TriggerClientEvent('skullsguns:notify', src, 'You clocked out!')
+end)
+
+CreateThread(function()
+    while true do
+        Wait(Config.PayInterval * 1000)
+        for src, _ in pairs(employees) do
+            local xPlayer = ESX.GetPlayerFromId(src)
+            if xPlayer then
+                xPlayer.addMoney(Config.EmployeePay)
+                TriggerClientEvent('skullsguns:notify', src, 'You received $'..Config.EmployeePay..' for working.')
+            end
+        end
+    end
+end)
+
+RegisterNetEvent('skullsguns:enterRange')
+AddEventHandler('skullsguns:enterRange', function()
+    local src = source
+    local xPlayer = ESX.GetPlayerFromId(src)
+    if xPlayer.getMoney() < Config.Range.entryFee then
+        TriggerClientEvent('esx:showNotification', src, 'Not enough money to enter range')
+        return
+    end
+
+    xPlayer.removeMoney(Config.Range.entryFee)
+    Config.Safe.money = Config.Safe.money + Config.Range.entryFee
+    TriggerClientEvent('skullsguns:teleportRange', src, Config.Range.exit)
+end)
+
+RegisterNetEvent('skullsguns:exitRange')
+AddEventHandler('skullsguns:exitRange', function()
+    local src = source
+    TriggerClientEvent('skullsguns:teleportRange', src, Config.ShopCoords)
+end)
